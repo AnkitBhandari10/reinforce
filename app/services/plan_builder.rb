@@ -1,4 +1,8 @@
 class PlanBuilder
+  def self.for(user, today: Date.current)
+    new(tasks: user.tasks.pending, today: today).call
+  end
+
   def initialize(tasks:, today:)
     @tasks = tasks
     @today = today
@@ -7,6 +11,7 @@ class PlanBuilder
   def call
     @tasks.sort_by { |task| - score(task) }
   end
+
   private
 
   def score(task)

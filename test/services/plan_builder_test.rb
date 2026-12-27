@@ -20,4 +20,23 @@ class PlanBuilderTest < ActiveSupport::TestCase
 
     assert_equal [ "Quiz", "Reading" ], plan.map(&:title)
   end
+
+  test "for(user) plans only that user's pending tasks, in order" do
+    today = Date.new(2027, 1, 4)
+    ankit = users(:ankit)
+    essay = ankit.tasks.create!(title: "Essay", importance: 2, due_date: today + 1)
+
+    plan = PlanBuilder.for(ankit, today: today)
+
+    assert_equal [ essay, tasks(:practice_problems) ], plan
+    assert_not_includes plan, tasks(:review_notes)
+    assert_not_includes plan, tasks(:long_run)
+  end
+
+  test "for(user) returns an empty plan when nothing is pending" do
+    sam = users(:sam)
+    sam.tasks.update_all(status: "done")
+
+    assert_empty PlanBuilder.for(sam)
+  end
 end
