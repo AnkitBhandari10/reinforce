@@ -1,11 +1,11 @@
 # Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
 
-one:
-  user: one
-  title: MyString
-  category: MyString
+pass_calculus:
+  user: ankit
+  title: Pass calculus
+  category: school
 
-two:
-  user: two
-  title: MyString
-  category: MyString
+run_5k:
+  user: sam
+  title: Run a 5k
+  category: fitness
