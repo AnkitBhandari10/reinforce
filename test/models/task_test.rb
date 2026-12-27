@@ -57,6 +57,14 @@ class TaskTest < ActiveSupport::TestCase
     assert @task.valid?
   end
 
+  test "goal and event must belong to the same user" do
+    @task.goal = goals(:run_5k)
+    @task.event = events(:race_day)
+    assert_not @task.valid?
+    assert_includes @task.errors[:goal], "must belong to the same user"
+    assert_includes @task.errors[:event], "must belong to the same user"
+  end
+
   test "pending only returns tasks that are not done" do
     assert_equal [ tasks(:practice_problems) ], users(:ankit).tasks.pending.to_a
   end
