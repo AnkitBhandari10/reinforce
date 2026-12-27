@@ -10,16 +10,56 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_27_192402) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_27_202028) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
+  create_table "events", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "title"
+    t.string "kind"
+    t.datetime "starts_at"
+    t.datetime "ends_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_events_on_user_id"
+  end
+
+  create_table "goals", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "title"
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_goals_on_user_id"
+  end
+
   create_table "tasks", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "goal_id"
+    t.bigint "event_id"
     t.string "title", null: false
+    t.integer "minutes"
     t.integer "importance", null: false
     t.date "due_date", null: false
     t.integer "times_missed", default: 0, null: false
+    t.string "status"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["event_id"], name: "index_tasks_on_event_id"
+    t.index ["goal_id"], name: "index_tasks_on_goal_id"
+    t.index ["user_id"], name: "index_tasks_on_user_id"
+  end
+
+  create_table "users", force: :cascade do |t|
+    t.string "email"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
   end
+
+  add_foreign_key "events", "users"
+  add_foreign_key "goals", "users"
+  add_foreign_key "tasks", "events"
+  add_foreign_key "tasks", "goals"
+  add_foreign_key "tasks", "users"
 end

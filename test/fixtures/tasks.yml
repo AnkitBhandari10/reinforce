@@ -1,13 +1,23 @@
 # Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
 
 one:
+  user: one
+  goal: one
+  event: one
   title: MyString
+  minutes: 1
   importance: 1
   due_date: 2026-12-27
   times_missed: 1
+  status: MyString
 
 two:
+  user: two
+  goal: two
+  event: two
   title: MyString
+  minutes: 1
   importance: 1
   due_date: 2026-12-27
   times_missed: 1
+  status: MyString
