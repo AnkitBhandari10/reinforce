@@ -25,7 +25,7 @@ export function TaskCard({ task, saving, disabled, onDone }: TaskCardProps) {
   return (
     <li className="task">
       <div className="task-body">
-        <h2>{task.title}</h2>
+        <h3>{task.title}</h3>
         <dl>
           <div>
             <dt>Time</dt>

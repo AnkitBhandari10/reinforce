@@ -3,6 +3,19 @@ import { getPlan, markDone, type Task } from './api'
 import { DEFAULT_MINUTES, TaskCard } from './TaskCard'
 import { TaskForm } from './TaskForm'
 
+// Must match the free_minutes default in app/services/plan_builder.rb.
+const FREE_MINUTES = 240
+
+// For example, 225 becomes "3 h 45 min" and 240 becomes "4 h".
+function formatMinutes(total: number): string {
+  const hours = Math.floor(total / 60)
+  const minutes = total % 60
+
+  if (hours === 0) return `${minutes} min`
+  if (minutes === 0) return `${hours} h`
+  return `${hours} h ${minutes} min`
+}
+
 export function Today() {
   // null means the plan has not loaded. An empty array means nothing is planned.
   const [tasks, setTasks] = useState<Task[] | null>(null)
@@ -69,19 +82,22 @@ export function Today() {
   return (
     <main>
       <header>
-        <h1>Today</h1>
-        {tasks && <p className="total">{totalMinutes} minutes planned</p>}
+        <h1>Reinforce</h1>
+        <p>
+          Plans your day by ranking tasks on deadline and importance, then
+          fitting them into 4 hours.
+        </p>
       </header>
 
-      <TaskForm
-        onSubmit={() => setSavedMessage(null)}
-        onCreated={handleCreated}
-      />
-
-      {/* Always on the page, so screen readers announce it when the text changes. */}
-      <p className="saved" role="status">
-        {savedMessage}
-      </p>
+      <div className="plan-heading">
+        <h2>Today</h2>
+        {tasks && (
+          <p className="total">
+            {formatMinutes(totalMinutes)} of {formatMinutes(FREE_MINUTES)}{' '}
+            planned
+          </p>
+        )}
+      </div>
 
       {error && (
         <div className="error" role="alert">
@@ -117,6 +133,22 @@ export function Today() {
           ))}
         </ol>
       )}
+
+      <TaskForm
+        onSubmit={() => setSavedMessage(null)}
+        onCreated={handleCreated}
+      />
+
+      {/* Always on the page, so screen readers announce it when the text changes. */}
+      <p className="saved" role="status">
+        {savedMessage}
+      </p>
+
+      <footer>
+        <a href="https://github.com/AnkitBhandari10/reinforce">
+          View the code on GitHub
+        </a>
+      </footer>
     </main>
   )
 }
