@@ -43,3 +43,7 @@
 # Ignore Docker-related files
 /.dockerignore
 /Dockerfile*
+
+# Ignore local frontend builds.
+/frontend/node_modules
+/frontend/dist
