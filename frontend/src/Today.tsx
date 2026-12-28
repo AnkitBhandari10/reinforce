@@ -1,21 +1,27 @@
 import { useCallback, useEffect, useState } from 'react'
 import { getPlan, markDone, type Task } from './api'
 import { DEFAULT_MINUTES, TaskCard } from './TaskCard'
+import { TaskForm } from './TaskForm'
 
 export function Today() {
   // null means the plan has not loaded. An empty array means nothing is planned.
   const [tasks, setTasks] = useState<Task[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [savingId, setSavingId] = useState<number | null>(null)
+  const [savedMessage, setSavedMessage] = useState<string | null>(null)
 
-  const loadPlan = useCallback(async () => {
+  // Returns the plan it loaded, or null if loading failed.
+  const loadPlan = useCallback(async (): Promise<Task[] | null> => {
     setError(null)
     try {
-      setTasks(await getPlan())
+      const plan = await getPlan()
+      setTasks(plan)
+      return plan
     } catch {
       // Clear the list so an out-of-date plan is never shown as current.
       setTasks(null)
       setError('Could not load your plan. Check that Rails is running.')
+      return null
     }
   }, [])
 
@@ -26,6 +32,7 @@ export function Today() {
   async function handleDone(task: Task) {
     setSavingId(task.id)
     setError(null)
+    setSavedMessage(null)
     try {
       await markDone(task.id)
       // Reload rather than remove the task here, because Rails may add
@@ -35,6 +42,22 @@ export function Today() {
       setError(`Could not mark "${task.title}" done. Please try again.`)
     } finally {
       setSavingId(null)
+    }
+  }
+
+  async function handleCreated(task: Task) {
+    // Confirm the save before reloading, so a failed reload can't hide it.
+    const saved = `Saved "${task.title}".`
+    setSavedMessage(saved)
+
+    const plan = await loadPlan()
+    if (plan) {
+      const planned = plan.some(({ id }) => id === task.id)
+      setSavedMessage(
+        planned
+          ? `${saved} It's in today's plan.`
+          : `${saved} It didn't fit in today's plan.`,
+      )
     }
   }
 
@@ -49,6 +72,16 @@ export function Today() {
         <h1>Today</h1>
         {tasks && <p className="total">{totalMinutes} minutes planned</p>}
       </header>
+
+      <TaskForm
+        onSubmit={() => setSavedMessage(null)}
+        onCreated={handleCreated}
+      />
+
+      {/* Always on the page, so screen readers announce it when the text changes. */}
+      <p className="saved" role="status">
+        {savedMessage}
+      </p>
 
       {error && (
         <div className="error" role="alert">
